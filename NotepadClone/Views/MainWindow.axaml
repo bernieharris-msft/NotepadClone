@@ -1,0 +1,113 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:NotepadClone.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+        x:Class="NotepadClone.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding Title}"
+        Width="800" Height="600">
+
+    <Design.DataContext>
+        <vm:MainWindowViewModel/>
+    </Design.DataContext>
+
+    <DockPanel>
+        <!-- Menu Bar -->
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="_File">
+                <MenuItem Header="_New" Click="OnNew" InputGesture="Ctrl+N"/>
+                <MenuItem Header="_Open..." Click="OnOpen" InputGesture="Ctrl+O"/>
+                <MenuItem Header="_Save" Click="OnSave" InputGesture="Ctrl+S"/>
+                <MenuItem Header="Save _As..." Click="OnSaveAs" InputGesture="Ctrl+Shift+S"/>
+                <Separator/>
+                <MenuItem Header="E_xit" Click="OnExit"/>
+            </MenuItem>
+            <MenuItem Header="_Edit">
+                <MenuItem Header="_Undo" Click="OnUndo" InputGesture="Ctrl+Z"/>
+                <Separator/>
+                <MenuItem Header="Cu_t" Click="OnCut" InputGesture="Ctrl+X"/>
+                <MenuItem Header="_Copy" Click="OnCopy" InputGesture="Ctrl+C"/>
+                <MenuItem Header="_Paste" Click="OnPaste" InputGesture="Ctrl+V"/>
+                <MenuItem Header="De_lete" Click="OnDelete" InputGesture="Delete"/>
+                <Separator/>
+                <MenuItem Header="_Find..." Click="OnFind" InputGesture="Ctrl+F"/>
+                <MenuItem Header="Find _Next" Click="OnFindNext" InputGesture="F3"/>
+                <MenuItem Header="_Replace..." Click="OnReplace" InputGesture="Ctrl+H"/>
+                <MenuItem Header="_Go To..." Click="OnGoTo" InputGesture="Ctrl+G"/>
+                <Separator/>
+                <MenuItem Header="Select _All" Click="OnSelectAll" InputGesture="Ctrl+A"/>
+                <MenuItem Header="Time/_Date" Click="OnDateTime" InputGesture="F5"/>
+            </MenuItem>
+            <MenuItem Header="F_ormat">
+                <MenuItem x:Name="WordWrapMenuItem" Header="_Word Wrap" Click="OnWordWrap"/>
+            </MenuItem>
+            <MenuItem Header="_View">
+                <MenuItem Header="Zoom _In" Command="{Binding ZoomInCommand}" InputGesture="Ctrl+OemPlus"/>
+                <MenuItem Header="Zoom _Out" Command="{Binding ZoomOutCommand}" InputGesture="Ctrl+OemMinus"/>
+                <MenuItem Header="_Reset Zoom" Command="{Binding ResetZoomCommand}" InputGesture="Ctrl+D0"/>
+                <Separator/>
+                <MenuItem x:Name="StatusBarMenuItem" Header="_Status Bar" Click="OnToggleStatusBar"/>
+            </MenuItem>
+        </Menu>
+
+        <!-- Find/Replace Panel -->
+        <Border DockPanel.Dock="Top"
+                IsVisible="{Binding ShowFindPanel}"
+                Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
+                Padding="8,6"
+                BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}"
+                BorderThickness="0,0,0,1">
+            <StackPanel Spacing="6">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
+                        <Button Content="Find Next" Click="OnFindNext" MinWidth="80"/>
+                        <Button Content="✕" Click="OnCloseFindPanel" Width="30"/>
+                    </StackPanel>
+                    <TextBox x:Name="FindTextBox"
+                             Text="{Binding FindText}"
+                             Watermark="Find..."
+                             Margin="0,0,8,0"/>
+                </DockPanel>
+                <DockPanel IsVisible="{Binding ShowReplaceRow}">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
+                        <Button Content="Replace" Click="OnReplaceOne" MinWidth="80"/>
+                        <Button Content="Replace All" Click="OnReplaceAll" MinWidth="80"/>
+                    </StackPanel>
+                    <TextBox Text="{Binding ReplaceText}"
+                             Watermark="Replace..."
+                             Margin="0,0,8,0"/>
+                </DockPanel>
+                <CheckBox Content="Match case" IsChecked="{Binding MatchCase}" Padding="4,0"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Status Bar -->
+        <Border DockPanel.Dock="Bottom"
+                IsVisible="{Binding ShowStatusBar}"
+                Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
+                Padding="12,4"
+                BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}"
+                BorderThickness="0,1,0,0">
+            <DockPanel>
+                <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding ZoomLevel, StringFormat='{}{0}%'}"
+                           HorizontalAlignment="Right"
+                           VerticalAlignment="Center"/>
+            </DockPanel>
+        </Border>
+
+        <!-- Main Editor -->
+        <TextBox x:Name="Editor"
+                 Text="{Binding DocumentText, Mode=TwoWay}"
+                 AcceptsReturn="True"
+                 AcceptsTab="True"
+                 TextWrapping="{Binding TextWrappingMode}"
+                 FontFamily="Consolas, Courier New, monospace"
+                 FontSize="{Binding EditorFontSize}"
+                 VerticalContentAlignment="Top"
+                 BorderThickness="0"
+                 Padding="8,4"/>
+    </DockPanel>
+</Window>
